@@ -11,7 +11,7 @@
 
 ## How to Test / Points to Consider
 <!-- This helps the reviewer know where to focus. -->
-1. Simple step-by-step instructions for testing (e.g., Open `Lvl_VillaSokolov`, press Play and crouch behind the hedge: the guard does not notice the player).
+1. Simple step-by-step instructions for testing (e.g., Open `Lvl_StealthTest`, press Play and crouch behind the hedge: the guard does not notice the player).
 2. Indicate whether a full rebuild with the editor closed is required (header or class layout changes), or whether config/assets were changed (`Config/*.ini`, input mappings, Blueprint defaults).
 
 ## Checklist
