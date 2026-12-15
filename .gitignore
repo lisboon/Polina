@@ -1,0 +1,44 @@
+# Unreal generated folders
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+Backup/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# IDE and generated project files
+.vs/
+.idea/
+.vscode/
+*.sln
+*.slnx
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+UpgradeLog*.htm
+
+# Build artifacts
+*.pdb
+*.dll
+*.exe
+*.lib
+*.exp
+*.obj
+*.ipch
+
+# Per-user and cooked content
+Content/Developers/
+Content/Collections/
+*.pak
+
+# Local tooling
+.mcp.json
+lfs/
+
+# OS
+Thumbs.db
+.DS_Store
