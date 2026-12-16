@@ -1,4 +1,4 @@
-// Copyright Epic Games, Inc. All Rights Reserved.
+// Copyright 2026, Polina. All Rights Reserved.
 
 #include "Polina.h"
 #include "Modules/ModuleManager.h"
