@@ -35,6 +35,10 @@ Content/Developers/
 Content/Collections/
 *.pak
 
+# Third-party packs that cannot be redistributed
+Content/InspectionSystemPro/
+Content/Localization/InspectionSystemPro/
+
 # Local tooling
 .mcp.json
 lfs/
