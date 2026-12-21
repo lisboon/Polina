@@ -6,6 +6,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
+#include "Interaction/PoliInteractionComponent.h"
 
 APoliCharacter::APoliCharacter()
 {
@@ -28,6 +29,8 @@ APoliCharacter::APoliCharacter()
 
 	CameraComponent = CreateDefaultSubobject<UCameraComponent>(TEXT("CameraComponent"));
 	CameraComponent->SetupAttachment(SpringArmComponent);
+
+	InteractionComponent = CreateDefaultSubobject<UPoliInteractionComponent>(TEXT("InteractionComponent"));
 }
 
 void APoliCharacter::BeginPlay()
@@ -49,6 +52,7 @@ void APoliCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &APoliCharacter::Look);
 	EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &APoliCharacter::Jump);
 	EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &APoliCharacter::StopJumping);
+	EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, InteractionComponent.Get(), &UPoliInteractionComponent::Interact);
 }
 
 void APoliCharacter::Move(const FInputActionValue& Value)
