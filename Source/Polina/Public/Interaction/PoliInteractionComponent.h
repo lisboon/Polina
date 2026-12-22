@@ -37,6 +37,8 @@ protected:
 
 	void UpdateFocus();
 
-	bool HasLineOfSight(const APawn* OwnerPawn, const AActor* Target) const;
+	AActor* FindBestInteractable(const APawn* OwnerPawn) const;
+
+	bool HasLineOfSight(const FVector& ViewLocation, const APawn* OwnerPawn, const AActor* Target) const;
 
 };

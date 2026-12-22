@@ -3,6 +3,7 @@
 #include "Interaction/PoliInteractionComponent.h"
 #include "Interaction/PoliInteractable.h"
 #include "Core/PoliCollisionChannels.h"
+#include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "Engine/OverlapResult.h"
 #include "DrawDebugHelpers.h"
@@ -44,18 +45,49 @@ void UPoliInteractionComponent::Interact()
 
 void UPoliInteractionComponent::UpdateFocus()
 {
-	AActor* NewFocusedActor = nullptr;
-
 	APawn* OwnerPawn = CastChecked<APawn>(GetOwner());
-	const FVector Origin = OwnerPawn->GetActorLocation();
-	const FVector ViewDirection = OwnerPawn->GetControlRotation().Vector();
+	AActor* NewFocusedActor = FindBestInteractable(OwnerPawn);
+
+	if (NewFocusedActor != FocusedActor)
+	{
+		FocusedActor = NewFocusedActor;
+		OnFocusChanged.Broadcast(FocusedActor);
+	}
+
+#if !UE_BUILD_SHIPPING
+	if (PoliInteraction::bDebugDraw)
+	{
+		DrawDebugSphere(GetWorld(), OwnerPawn->GetActorLocation(), InteractionRadius, 16, FColor::Green);
+
+		if (FocusedActor)
+		{
+			DrawDebugBox(GetWorld(), FocusedActor->GetActorLocation(), FVector(20.0f), FColor::Blue);
+		}
+	}
+#endif
+}
+
+AActor* UPoliInteractionComponent::FindBestInteractable(const APawn* OwnerPawn) const
+{
+	const AController* OwnerController = OwnerPawn->GetController();
+
+	if (!OwnerController)
+	{
+		return nullptr;
+	}
+
+	FVector ViewLocation;
+	FRotator ViewRotation;
+	OwnerController->GetPlayerViewPoint(ViewLocation, ViewRotation);
+	const FVector ViewDirection = ViewRotation.Vector();
 
 	FCollisionQueryParams QueryParams;
 	QueryParams.AddIgnoredActor(OwnerPawn);
 
 	TArray<FOverlapResult> Overlaps;
-	GetWorld()->OverlapMultiByChannel(Overlaps, Origin, FQuat::Identity, ECC_PoliInteraction, FCollisionShape::MakeSphere(InteractionRadius), QueryParams);
+	GetWorld()->OverlapMultiByChannel(Overlaps, OwnerPawn->GetActorLocation(), FQuat::Identity, ECC_PoliInteraction, FCollisionShape::MakeSphere(InteractionRadius), QueryParams);
 
+	AActor* BestActor = nullptr;
 	float BestDot = FMath::Cos(FMath::DegreesToRadians(MaxInteractionAngle));
 
 	for (const FOverlapResult& Overlap : Overlaps)
@@ -68,46 +100,26 @@ void UPoliInteractionComponent::UpdateFocus()
 			continue;
 		}
 
-		const FVector ToCandidate = (Candidate->GetActorLocation() - Origin).GetSafeNormal();
+		const FVector ToCandidate = (Candidate->GetActorLocation() - ViewLocation).GetSafeNormal();
 		const float Dot = FVector::DotProduct(ViewDirection, ToCandidate);
 
-		if (Dot > BestDot && HasLineOfSight(OwnerPawn, Candidate))
+		if (Dot > BestDot && HasLineOfSight(ViewLocation, OwnerPawn, Candidate))
 		{
 			BestDot = Dot;
-			NewFocusedActor = Candidate;
+			BestActor = Candidate;
 		}
 	}
 
-	if (NewFocusedActor != FocusedActor)
-	{
-		FocusedActor = NewFocusedActor;
-		OnFocusChanged.Broadcast(FocusedActor);
-	}
-
-#if !UE_BUILD_SHIPPING
-	if (PoliInteraction::bDebugDraw)
-	{
-		DrawDebugSphere(GetWorld(), Origin, InteractionRadius, 16, FColor::Green);
-
-		if (FocusedActor)
-		{
-			DrawDebugBox(GetWorld(), FocusedActor->GetActorLocation(), FVector(20.0f), FColor::Blue);
-		}
-	}
-#endif
+	return BestActor;
 }
 
-bool UPoliInteractionComponent::HasLineOfSight(const APawn* OwnerPawn, const AActor* Target) const
+bool UPoliInteractionComponent::HasLineOfSight(const FVector& ViewLocation, const APawn* OwnerPawn, const AActor* Target) const
 {
-	FVector EyeLocation;
-	FRotator EyeRotation;
-	OwnerPawn->GetActorEyesViewPoint(EyeLocation, EyeRotation);
-
 	FCollisionQueryParams QueryParams;
 	QueryParams.AddIgnoredActor(OwnerPawn);
 
 	FHitResult Hit;
-	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, EyeLocation, Target->GetActorLocation(), ECC_Visibility, QueryParams);
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, Target->GetActorLocation(), ECC_Visibility, QueryParams);
 
 	return !bHit || Hit.GetActor() == Target;
 }
