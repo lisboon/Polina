@@ -6,6 +6,8 @@
 #include "Components/ActorComponent.h"
 #include "PoliInteractionComponent.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPoliOnFocusChangedSignature, AActor*, NewFocusedActor);
+
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class POLINA_API UPoliInteractionComponent : public UActorComponent
 {
@@ -18,6 +20,9 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	void Interact();
+
+	UPROPERTY(BlueprintAssignable, Category = "Interaction")
+	FPoliOnFocusChangedSignature OnFocusChanged;
 
 protected:
 

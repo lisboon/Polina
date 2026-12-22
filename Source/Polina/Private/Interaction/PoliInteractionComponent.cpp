@@ -44,7 +44,7 @@ void UPoliInteractionComponent::Interact()
 
 void UPoliInteractionComponent::UpdateFocus()
 {
-	FocusedActor = nullptr;
+	AActor* NewFocusedActor = nullptr;
 
 	APawn* OwnerPawn = CastChecked<APawn>(GetOwner());
 	const FVector Origin = OwnerPawn->GetActorLocation();
@@ -74,8 +74,14 @@ void UPoliInteractionComponent::UpdateFocus()
 		if (Dot > BestDot && HasLineOfSight(OwnerPawn, Candidate))
 		{
 			BestDot = Dot;
-			FocusedActor = Candidate;
+			NewFocusedActor = Candidate;
 		}
+	}
+
+	if (NewFocusedActor != FocusedActor)
+	{
+		FocusedActor = NewFocusedActor;
+		OnFocusChanged.Broadcast(FocusedActor);
 	}
 
 #if !UE_BUILD_SHIPPING
