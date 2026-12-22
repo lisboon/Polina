@@ -24,4 +24,6 @@ public:
 
 	virtual void Interact(APawn* InstigatorPawn) = 0;
 
+	virtual FText GetInteractionText(const APawn* InstigatorPawn) const = 0;
+
 };

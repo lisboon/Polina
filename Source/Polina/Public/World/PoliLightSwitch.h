@@ -23,6 +23,8 @@ public:
 
 	virtual void Interact(APawn* InstigatorPawn) override;
 
+	virtual FText GetInteractionText(const APawn* InstigatorPawn) const override;
+
 protected:
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
@@ -30,5 +32,11 @@ protected:
 
 	UPROPERTY(EditInstanceOnly, Category = "Light Switch")
 	TObjectPtr<ALight> ControlledLight;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Light Switch")
+	FText TurnOnText;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Light Switch")
+	FText TurnOffText;
 
 };

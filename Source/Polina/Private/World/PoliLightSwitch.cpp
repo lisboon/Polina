@@ -23,3 +23,8 @@ void APoliLightSwitch::Interact(APawn* InstigatorPawn)
 {
 	ControlledLight->ToggleEnabled();
 }
+
+FText APoliLightSwitch::GetInteractionText(const APawn* InstigatorPawn) const
+{
+	return ControlledLight->IsEnabled() ? TurnOffText : TurnOnText;
+}
